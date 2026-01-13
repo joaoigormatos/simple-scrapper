@@ -1,0 +1,27 @@
+Assumptions and Tradeoffs
+
+Assumptions:
+- PostgreSQL is available via Docker Compose
+- Scraped sites have relatively stable HTML structure
+- Rate limiting is not extremely aggressive on target sites
+- Frontend and API run on the same machine or local network
+
+Tradeoffs:
+- Scraper is integrated directly into the API as a NestJS module for better type safety and control, instead of using child processes
+- Pagination implementation is generic but may need site-specific adjustments
+- Screenshots are saved locally, in production cloud storage would be better
+- Frontend uses polling for job status, in production WebSockets would be more efficient
+- Retry logic uses fixed exponential backoff, could be more sophisticated
+- Metadata is stored as JSONB for flexibility, but loses type safety
+- Scraper delays are optimized for speed (1-2s) but may need adjustment for slower sites
+
+Implementation Notes:
+- Element is a generic base class that can be extended for specific types
+- Scraper uses configurable selectors for maximum flexibility
+- AutoScraper automatically detects selectors for unknown sites
+- ElementScraper requires explicit selectors for known sites
+- API uses Prisma for type safety and migrations
+- Frontend uses SWR for cache and automatic refetch
+- Elements are grouped by scraping job for better organization
+- Framework follows abstract interface pattern (WebScraper) with multiple concrete implementations
+- Runner function provides simple interface usage similar to assessment example

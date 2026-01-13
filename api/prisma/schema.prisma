@@ -1,0 +1,44 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Element {
+  id        String   @id @default(uuid())
+  title     String
+  price     Decimal? @db.Decimal(10, 2)
+  location  String?
+  url       String
+  metadata  Json?    @default("{}")
+  scrapedAt DateTime
+  createdAt DateTime @default(now())
+  jobId     String?
+  job       ScrapingJob? @relation(fields: [jobId], references: [id])
+
+  @@unique([url, jobId])
+  @@index([scrapedAt])
+  @@index([jobId])
+  @@index([url])
+}
+
+model ScrapingJob {
+  id            String   @id @default(uuid())
+  status        JobStatus @default(PENDING)
+  startedAt     DateTime @default(now())
+  completedAt   DateTime?
+  elementsCount Int      @default(0)
+  errors        Json?
+  elements      Element[]
+
+}
+
+enum JobStatus {
+  PENDING
+  RUNNING
+  COMPLETED
+  FAILED
+}

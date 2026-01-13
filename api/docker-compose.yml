@@ -1,0 +1,17 @@
+version: "3.8"
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: scrapper-postgres
+    environment:
+      POSTGRES_USER: scrapper
+      POSTGRES_PASSWORD: scrapper123
+      POSTGRES_DB: scrapper_db
+    ports:
+      - "4421:5432"
+    volumes:
+      - postgres_data_scrapper:/var/lib/postgresql/data
+
+volumes:
+  postgres_data_scrapper:
